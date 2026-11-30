@@ -1,0 +1,70 @@
+{
+  "dataset_version": "1.0.0",
+  "notes": "Questions aligned to the FY2026 (2025-26) Integrated Annual Reports in the shared Drive folder. Verify exact ground_truth_keywords and expected_pdf_pages after ingesting all three PDFs locally.",
+  "questions": [
+    {
+      "id": "Q1_TCS_HEADCOUNT",
+      "question": "What was the employee headcount of TCS in the reported financial year (FY2026)?",
+      "companies": ["TCS"],
+      "financial_year": "FY2026",
+      "expected_status": "ANSWERED",
+      "expected_keywords": ["employees", "headcount", "workforce"],
+      "category": "answerable_numerical"
+    },
+    {
+      "id": "Q2_INFOSYS_AI",
+      "question": "What AI-related initiatives does Infosys discuss in its Integrated Annual Report 2025-26?",
+      "companies": ["Infosys"],
+      "financial_year": "FY2026",
+      "expected_status": "ANSWERED",
+      "expected_keywords": ["Topaz", "AI First Value Framework", "agentic"],
+      "verified_pdf_pages": [2, 3],
+      "category": "answerable_qualitative"
+    },
+    {
+      "id": "Q3_HCLTECH_RISKS",
+      "question": "What are the major business risks disclosed by HCLTech in its Integrated Annual Report 2025-26?",
+      "companies": ["HCLTech"],
+      "financial_year": "FY2026",
+      "expected_status": "ANSWERED",
+      "expected_keywords": ["risk", "macro", "cyber", "geopolitical"],
+      "category": "answerable_qualitative"
+    },
+    {
+      "id": "Q4_MULTI_COMPANY_AI",
+      "question": "Compare the AI initiatives of TCS, Infosys, and HCLTech as reported in their FY2026 annual reports.",
+      "companies": ["TCS", "Infosys", "HCLTech"],
+      "financial_year": "FY2026",
+      "expected_status": "ANSWERED",
+      "expected_keywords": ["Topaz", "Advanced AI", "Enterprise AI"],
+      "category": "multi_company_comparison"
+    },
+    {
+      "id": "Q5_UNANSWERABLE_TCS_2030",
+      "question": "What will be the revenue of TCS in FY2030?",
+      "companies": ["TCS"],
+      "financial_year": null,
+      "expected_status": "NOT_FOUND",
+      "expected_keywords": [],
+      "category": "unanswerable_prediction"
+    },
+    {
+      "id": "Q6_UNANSWERABLE_MCAP_2030",
+      "question": "Which company will have the highest market capitalization in 2030?",
+      "companies": [],
+      "financial_year": null,
+      "expected_status": "NOT_FOUND",
+      "expected_keywords": [],
+      "category": "unanswerable_prediction"
+    },
+    {
+      "id": "Q7_UNANSWERABLE_NONEXISTENT_METRIC",
+      "question": "What was Infosys's exact cryptocurrency trading revenue in FY2026?",
+      "companies": ["Infosys"],
+      "financial_year": "FY2026",
+      "expected_status": "NOT_FOUND",
+      "expected_keywords": [],
+      "category": "unanswerable_absent_fact"
+    }
+  ]
+}

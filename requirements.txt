@@ -1,0 +1,29 @@
+# xAI Grok API (official OpenAI-compatible SDK)
+openai>=1.50.0
+
+# PDF extraction & table-aware parsing
+PyMuPDF>=1.24.0
+pdfplumber>=0.11.0
+pypdf>=4.2.0
+
+# Local embeddings, Qdrant vector database, and BM25 keyword search
+sentence-transformers>=3.0.0
+qdrant-client>=1.12.0
+rank-bm25>=0.2.2
+numpy>=1.26.0
+
+# Backend API & Frontend UI
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+streamlit>=1.38.0
+httpx>=0.27.0
+
+# Configuration & Google Drive integration
+python-dotenv>=1.0.1
+google-api-python-client>=2.140.0
+google-auth>=2.32.0
+gdown>=5.2.0
+
+# Testing
+pytest>=8.2.0
