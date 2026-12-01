@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Annual Report Intelligence RAG Pipeline (R2 — OpenRouter + Qdrant)
 
 An evidence-validated, hybrid Retrieval-Augmented Generation (RAG) system built for the **HCLTech AI Hackathon at NIT Kurukshetra** to analyze the Integrated Annual Reports of NSE-listed Indian IT companies using **OpenRouter** and **Qdrant** with deterministic page-level citations and strict hallucination refusal.
@@ -214,3 +215,7 @@ python evaluation/evaluate.py
 - Integrated OCR fallback for scanned annexures.
 - Qdrant native sparse + dense hybrid vector indexing alongside SQLite BM25.
 - Multi-year trend tracking across FY2024–FY2026 filings.
+=======
+# HCL_Tech_Commit_Crew
+My squad name is Commit Crew
+>>>>>>> aaedf87e7fc2d7a925fe2747f319c6e8710e6b8f
