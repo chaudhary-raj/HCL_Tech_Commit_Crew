@@ -1,4 +1,4 @@
-"""Tests for strict refusal handling, unsupported predictions, and missing xAI API key errors."""
+"""Tests for strict refusal handling, unsupported predictions, and missing OpenRouter API key errors."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from config import Settings
-from llm.grok_client import GrokClient, GrokClientError
+from llm.openrouter_client import OpenRouterClient, OpenRouterClientError
 from rag.answer_generator import AnswerGenerator
 from rag.hybrid_retriever import HybridRetriever
 from rag.keyword_retriever import KeywordRetriever
@@ -19,7 +19,7 @@ from storage.metadata_store import MetadataStore
 from tests.test_retrieval import DeterministicTestEmbedder
 
 
-class StubGrokClient:
+class StubOpenRouterClient:
     """Deterministic stub for offline end-to-end refusal and answer pipeline tests."""
 
     def __init__(self, fail_with_error: bool = False) -> None:
@@ -32,7 +32,7 @@ class StubGrokClient:
         missing_companies: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         if self.fail_with_error:
-            raise GrokClientError("Simulated Grok API 429 rate limit failure")
+            raise OpenRouterClientError("Simulated OpenRouter API 429 rate limit failure")
         if not evidence_chunks:
             return {"status": "NOT_FOUND", "answer": "", "claims": [], "missing_information": []}
         first = evidence_chunks[0]
@@ -49,7 +49,7 @@ class TestRefusal(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         self.settings = Settings(
-            xai_api_key="",
+            openrouter_api_key="",
             data_directory=root / "reports",
             extracted_directory=root / "extracted",
             processed_directory=root / "processed",
@@ -103,7 +103,7 @@ class TestRefusal(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_unanswerable_future_predictions_refused(self) -> None:
-        gen = AnswerGenerator(self.settings, self.store, self.hybrid, StubGrokClient())
+        gen = AnswerGenerator(self.settings, self.store, self.hybrid, StubOpenRouterClient())
 
         r1 = gen.answer_question("What will be the revenue of TCS in FY2030?")
         self.assertEqual(r1["status"], "NOT_FOUND")
@@ -115,13 +115,13 @@ class TestRefusal(unittest.TestCase):
         self.assertEqual(r2["answer"], STANDARD_REFUSAL_TEXT)
 
     def test_missing_api_key_raises_clean_error(self) -> None:
-        client = GrokClient(self.settings)
-        with self.assertRaises(GrokClientError):
+        client = OpenRouterClient(self.settings)
+        with self.assertRaises(OpenRouterClientError):
             client.generate_grounded_answer("Test?", [])
 
     def test_api_failure_propagates_cleanly(self) -> None:
-        gen = AnswerGenerator(self.settings, self.store, self.hybrid, StubGrokClient(fail_with_error=True))
-        with self.assertRaises(GrokClientError):
+        gen = AnswerGenerator(self.settings, self.store, self.hybrid, StubOpenRouterClient(fail_with_error=True))
+        with self.assertRaises(OpenRouterClientError):
             gen.answer_question("What was the employee headcount of TCS in FY2026?")
 
 

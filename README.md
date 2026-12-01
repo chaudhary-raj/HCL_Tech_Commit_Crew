@@ -1,12 +1,12 @@
-# Annual Report Intelligence RAG Pipeline (R2 — Grok + Qdrant)
+# Annual Report Intelligence RAG Pipeline (R2 — OpenRouter + Qdrant)
 
-An evidence-validated, hybrid Retrieval-Augmented Generation (RAG) system built for the **HCLTech AI Hackathon at NIT Kurukshetra** to analyze the Integrated Annual Reports of NSE-listed Indian IT companies using **xAI Grok** and **Qdrant** with deterministic page-level citations and strict hallucination refusal.
+An evidence-validated, hybrid Retrieval-Augmented Generation (RAG) system built for the **HCLTech AI Hackathon at NIT Kurukshetra** to analyze the Integrated Annual Reports of NSE-listed Indian IT companies using **OpenRouter** and **Qdrant** with deterministic page-level citations and strict hallucination refusal.
 
 ---
 
 ## 1. Project Overview
 
-Annual Report Intelligence RAG (R2) ingests multi-hundred-page PDF annual reports, preserves exact PDF and printed page lineage through cleaning and section-aware chunking, retrieves evidence via **Qdrant semantic search + BM25 keyword search + Reciprocal Rank Fusion (RRF)**, and validates every factual claim and citation before returning an answer from **xAI Grok**.
+Annual Report Intelligence RAG (R2) ingests multi-hundred-page PDF annual reports, preserves exact PDF and printed page lineage through cleaning and section-aware chunking, retrieves evidence via **Qdrant semantic search + BM25 keyword search + Reciprocal Rank Fusion (RRF)**, and validates every factual claim and citation before returning an answer from **OpenRouter**.
 
 ## 2. Problem Statement
 
@@ -17,7 +17,7 @@ General-purpose LLM wrappers frequently hallucinate financial metrics, mix up fi
 - Ingest multiple PDF annual reports dynamically without hardcoding company names.
 - Preserve both **PDF page index** and **printed page number** across extraction, cleaning, chunking, and citations.
 - Combine semantic search (**Qdrant** + `BAAI/bge-small-en-v1.5`) and exact keyword search (**BM25**) via Reciprocal Rank Fusion (RRF) with strict per-company isolation.
-- Enforce a 5-stage evidence, coverage, citation, and claim-level validation layer powered by **xAI Grok** (`llm/grok_client.py`).
+- Enforce a 5-stage evidence, coverage, citation, and claim-level validation layer powered by **OpenRouter** (`llm/openrouter_client.py`).
 - Refuse unsupported, predictive, or out-of-scope questions with an explicit `NOT_FOUND` response.
 - Expose a clean FastAPI backend and Streamlit Citation & Evidence Explorer UI.
 
@@ -32,7 +32,7 @@ Google Drive / data/reports/*.pdf
   -> PyMuPDF + pdfplumber Extraction -> Text Cleaning -> Section/Table-Aware Chunking
   -> SQLite Source Register (data/metadata.db) + Qdrant Collection (Cloud or Local Disk)
   -> QueryAnalyzer -> HybridRetriever (Qdrant + BM25 + RRF, per-company isolated)
-  -> 5-Stage Validation (Evidence -> Coverage -> xAI Grok JSON -> Citation -> Claim)
+  -> 5-Stage Validation (Evidence -> Coverage -> OpenRouter JSON -> Citation -> Claim)
   -> FastAPI (/health, /documents, /ingest, /query) -> Streamlit Evidence Explorer
 ```
 
@@ -41,7 +41,7 @@ Google Drive / data/reports/*.pdf
 | Component | Technology |
 |---|---|
 | Language | Python 3.11+ |
-| LLM & SDK | **xAI Grok API** via official OpenAI-compatible SDK (`openai`, `base_url=https://api.x.ai/v1`) |
+| LLM & SDK | **OpenRouter API** via official OpenAI-compatible SDK (`openai`, `base_url=https://openrouter.ai/api/v1`) |
 | PDF & Table Extraction | PyMuPDF (`fitz`), `pdfplumber`, `pypdf` |
 | Embeddings | Sentence Transformers (`BAAI/bge-small-en-v1.5`, local) |
 | Vector Database | **Qdrant** (`qdrant-client`, Cloud via `QDRANT_URL` + `QDRANT_API_KEY`, or local on-disk) |
@@ -87,12 +87,12 @@ source .venv/bin/activate
 
 ## 9. API Key & Qdrant Configuration
 
-Create `.env` from `.env.example` and add your xAI Grok and Qdrant credentials:
+Create `.env` from `.env.example` and add your OpenRouter and Qdrant credentials:
 
 ```env
-XAI_API_KEY=your_xai_api_key_here
-XAI_BASE_URL=https://api.x.ai/v1
-GROK_MODEL=grok-4.7
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_MODEL=openai/gpt-4o-mini
 
 # Qdrant Cloud (or leave QDRANT_URL blank for local persistent Qdrant under indexes/qdrant)
 QDRANT_URL=https://your-cluster-id.cloud.qdrant.io:6333
@@ -174,7 +174,7 @@ See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for full schemas cove
 ## 17. Citation Methodology
 
 - `pdf_page` and `printed_page` are stored independently; multi-page chunks store `pdf_pages` and `printed_pages` arrays.
-- Grok outputs `source_ids` (`chunk_id`), which `validation/citation_validator.py` resolves and validates deterministically against the retrieved chunk pool and SQLite `MetadataStore`.
+- OpenRouter outputs `source_ids` (`chunk_id`), which `validation/citation_validator.py` resolves and validates deterministically against the retrieved chunk pool and SQLite `MetadataStore`.
 
 ## 18. Evidence Validation Methodology
 
@@ -182,7 +182,7 @@ See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for full schemas cove
 2. **Evidence Sufficiency**: Rejects qualitative-only passages when a numerical fact is requested.
 3. **Company Coverage**: Tracks per-company support; discloses missing companies (`PARTIALLY_ANSWERED`).
 4. **Citation Validation**: Rejects any invented or unretrieved `chunk_id`.
-5. **Claim-Level Support**: Verifies every claim has valid `source_ids`, checks numeric grounding against cited chunks, and optionally runs a secondary Grok claim verifier.
+5. **Claim-Level Support**: Verifies every claim has valid `source_ids`, checks numeric grounding against cited chunks, and optionally runs a secondary OpenRouter claim verifier.
 
 ## 19. Refusal Methodology
 
@@ -201,12 +201,12 @@ python evaluation/evaluate.py
 ## 21. Known Limitations
 
 - Scanned image-only PDFs are detected and flagged `OCR_REQUIRED`; an external OCR pass is required before chunking them.
-- Cross-encoder reranking and secondary Grok claim verification are disabled by default to keep demo latency low; enable via `.env`.
+- Cross-encoder reranking and secondary OpenRouter claim verification are disabled by default to keep demo latency low; enable via `.env`.
 
 ## 22. Troubleshooting
 
 - **`Qdrant vector index is not ready` (HTTP 503):** Place PDFs in `data/reports/` and run `python scripts/ingest_documents.py`.
-- **`XAI_API_KEY is not configured` (HTTP 503):** Verify `.env` exists in the project root with a valid `XAI_API_KEY`.
+- **`OPENROUTER_API_KEY is not configured` (HTTP 503):** Verify `.env` exists in the project root with a valid `OPENROUTER_API_KEY`.
 - **Qdrant Cloud authentication error:** Confirm both `QDRANT_URL` (including `:6333`) and `QDRANT_API_KEY` are set correctly in `.env`, or leave `QDRANT_URL` empty to use local on-disk Qdrant.
 
 ## 23. Future Improvements

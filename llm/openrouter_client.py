@@ -1,4 +1,4 @@
-"""xAI Grok API client using the OpenAI-compatible SDK (base_url=https://api.x.ai/v1)."""
+"""OpenRouter API client using the OpenAI-compatible SDK (base_url=https://openrouter.ai/api/v1)."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from config import Settings
 logger = logging.getLogger(__name__)
 
 
-class GrokClientError(RuntimeError):
-    """Raised when xAI Grok API calls fail after retries or when configuration is missing."""
+class OpenRouterClientError(RuntimeError):
+    """Raised when OpenRouter API calls fail after retries or when configuration is missing."""
 
 
 ANSWER_SYSTEM_INSTRUCTION = """You are a strict Annual Report Evidence Analyst.
@@ -63,33 +63,33 @@ def _extract_json_object(raw_text: str) -> Dict[str, Any]:
     return json.loads(cleaned)
 
 
-class GrokClient:
-    """Wrapper around xAI's Grok API via the official OpenAI-compatible Python SDK."""
+class OpenRouterClient:
+    """Wrapper around OpenRouter API via the official OpenAI-compatible Python SDK."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self.model_name = settings.grok_model
-        self.base_url = settings.xai_base_url
+        self.model_name = settings.openrouter_model
+        self.base_url = settings.openrouter_base_url
         self.temperature = settings.temperature
         self.max_retries = max(1, settings.llm_max_retries)
         self.timeout_seconds = settings.llm_timeout_seconds
         self._client = None
 
     def _get_client(self):
-        if not self.settings.xai_api_key:
-            raise GrokClientError(
-                "XAI_API_KEY is not configured. Set it in your .env file before querying."
+        if not self.settings.openrouter_api_key:
+            raise OpenRouterClientError(
+                "OPENROUTER_API_KEY is not configured. Set it in your .env file before querying."
             )
         if self._client is None:
             try:
                 from openai import OpenAI  # type: ignore
             except ImportError as exc:
-                raise GrokClientError(
-                    "The `openai` Python SDK is required for the xAI Grok API. Run: pip install openai"
+                raise OpenRouterClientError(
+                    "The `openai` Python SDK is required for the OpenRouter API. Run: pip install openai"
                 ) from exc
 
             self._client = OpenAI(
-                api_key=self.settings.xai_api_key,
+                api_key=self.settings.openrouter_api_key,
                 base_url=self.base_url,
                 timeout=self.timeout_seconds,
             )
@@ -112,19 +112,19 @@ class GrokClient:
                 )
                 content = response.choices[0].message.content if response.choices else ""
                 if not content or not content.strip():
-                    raise GrokClientError("Grok API returned an empty response.")
+                    raise OpenRouterClientError("OpenRouter API returned an empty response.")
                 return _extract_json_object(content)
             except Exception as exc:
                 last_exc = exc
                 err_msg = str(exc)
-                if self.settings.xai_api_key:
-                    err_msg = err_msg.replace(self.settings.xai_api_key, "[REDACTED]")
+                if self.settings.openrouter_api_key:
+                    err_msg = err_msg.replace(self.settings.openrouter_api_key, "[REDACTED]")
                 is_retryable = any(
                     marker in err_msg.lower()
                     for marker in ("429", "rate", "quota", "timeout", "503", "500", "unavailable")
                 )
                 logger.warning(
-                    "Grok API attempt %d/%d failed: %s", attempt, self.max_retries, err_msg
+                    "OpenRouter API attempt %d/%d failed: %s", attempt, self.max_retries, err_msg
                 )
                 if attempt < self.max_retries and is_retryable:
                     sleep_sec = min(16.0, 2.0 ** (attempt - 1))
@@ -132,7 +132,7 @@ class GrokClient:
                     continue
                 break
 
-        raise GrokClientError(f"Grok generation failed after {self.max_retries} attempt(s): {last_exc}")
+        raise OpenRouterClientError(f"OpenRouter generation failed after {self.max_retries} attempt(s): {last_exc}")
 
     def generate_grounded_answer(
         self,
@@ -173,7 +173,7 @@ class GrokClient:
         claims: List[Dict[str, Any]],
         chunks_by_id: Dict[str, Dict[str, Any]],
     ) -> Dict[str, Any]:
-        """Optional secondary Grok check verifying that cited chunks support each claim."""
+        """Optional secondary OpenRouter check verifying that cited chunks support each claim."""
         items: List[str] = []
         for idx, claim in enumerate(claims, start=1):
             src_texts = []

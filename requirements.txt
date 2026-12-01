@@ -1,4 +1,4 @@
-# xAI Grok API (official OpenAI-compatible SDK)
+# OpenRouter API (OpenAI-compatible SDK)
 openai>=1.50.0
 
 # PDF extraction & table-aware parsing

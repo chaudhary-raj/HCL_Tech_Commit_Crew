@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from api.main import build_runtime, create_app
 from config import Settings
-from tests.test_refusal import StubGrokClient
+from tests.test_refusal import StubOpenRouterClient
 from tests.test_retrieval import DeterministicTestEmbedder
 
 
@@ -19,7 +19,7 @@ class TestAPI(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
         self.settings = Settings(
-            xai_api_key="test-key-not-used-by-stub",
+            openrouter_api_key="test-key-not-used-by-stub",
             data_directory=root / "reports",
             extracted_directory=root / "extracted",
             processed_directory=root / "processed",
@@ -29,7 +29,7 @@ class TestAPI(unittest.TestCase):
         self.runtime = build_runtime(
             settings=self.settings,
             embedder=DeterministicTestEmbedder(),
-            llm_client=StubGrokClient(),
+            llm_client=StubOpenRouterClient(),
         )
         self.app = create_app(runtime=self.runtime)
         self.client = TestClient(self.app)
@@ -104,7 +104,7 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
         self.assertFalse(body["index_ready"])
-        self.assertTrue(body["grok_configured"])
+        self.assertTrue(body["openrouter_configured"])
         self.assertIn("vector_backend", body)
 
         q_resp = self.client.post("/query", json={"question": "What are Infosys AI initiatives?"})

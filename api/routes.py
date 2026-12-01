@@ -18,7 +18,7 @@ from api.schemas import (
 )
 from ingestion.drive_loader import DriveLoader
 from ingestion.pdf_loader import PDFIngestionPipeline
-from llm.grok_client import GrokClientError
+from llm.openrouter_client import OpenRouterClientError
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -40,8 +40,8 @@ def health_check(request: Request) -> HealthResponse:
         total_chunks=rt.metadata_store.count_chunks(),
         index_ready=rt.vector_store.is_ready,
         vector_backend=rt.vector_store.backend_name,
-        grok_configured=bool(rt.settings.xai_api_key),
-        grok_model=rt.settings.grok_model,
+        openrouter_configured=bool(rt.settings.openrouter_api_key),
+        openrouter_model=rt.settings.openrouter_model,
         available_companies=rt.metadata_store.get_available_companies(),
         available_financial_years=rt.metadata_store.get_available_financial_years(),
     )
@@ -128,7 +128,7 @@ def query_reports(payload: QueryRequest, request: Request) -> QueryResponse:
             companies=payload.companies,
             financial_year=payload.financial_year,
         )
-    except GrokClientError as exc:
+    except OpenRouterClientError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),

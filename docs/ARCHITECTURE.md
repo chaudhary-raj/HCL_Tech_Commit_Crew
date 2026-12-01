@@ -42,7 +42,7 @@
 | 4. 5-Stage Evidence Validation Layer |
 |  - evidence_validator.py (Stages 1-2)|
 |  - coverage_validator.py (Stage 3)   |
-|  - llm/grok_client.py (xAI Grok      |
+|  - llm/openrouter_client.py (OpenRouter      |
 |    structured JSON generation)       |
 |  - citation_validator.py (Stage 4)   |
 |  - answer_validator.py (Stage 5)     |

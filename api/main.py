@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint and runtime dependency container (Grok + Qdrant)."""
+"""FastAPI application entrypoint and runtime dependency container (OpenRouter + Qdrant)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes import router
 from config import Settings, get_settings, setup_logging
-from llm.grok_client import GrokClient
+from llm.openrouter_client import OpenRouterClient
 from rag.answer_generator import AnswerGenerator
 from rag.embeddings import EmbeddingModel
 from rag.hybrid_retriever import HybridRetriever
@@ -69,7 +69,7 @@ def build_runtime(
         final_top_k=cfg.final_top_k,
         rrf_k=cfg.rrf_k,
     )
-    llm = llm_client or GrokClient(cfg)
+    llm = llm_client or OpenRouterClient(cfg)
     generator = AnswerGenerator(
         settings=cfg,
         metadata_store=store,
@@ -92,7 +92,7 @@ def create_app(runtime: Optional[AppRuntime] = None) -> FastAPI:
     app = FastAPI(
         title="Annual Report Intelligence RAG API (R2)",
         description=(
-            "Evidence-validated hybrid RAG backend (Qdrant + BM25 + RRF + xAI Grok) "
+            "Evidence-validated hybrid RAG backend (Qdrant + BM25 + RRF + OpenRouter) "
             "for analyzing NSE-listed IT company annual reports with page-level citations."
         ),
         version="1.1.0",

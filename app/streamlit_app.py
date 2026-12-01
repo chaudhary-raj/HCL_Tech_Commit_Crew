@@ -1,4 +1,4 @@
-"""Streamlit frontend for Annual Report Intelligence RAG Pipeline (R2 — Grok + Qdrant)."""
+"""Streamlit frontend for Annual Report Intelligence RAG Pipeline (R2 — OpenRouter + Qdrant)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def main() -> None:
     st.title("Annual Report Intelligence RAG (R2)")
     st.caption(
         "Evidence-validated Q&A over NSE-listed Indian IT Annual Reports — "
-        "Hybrid Qdrant + BM25 + RRF Retrieval powered by xAI Grok with Page-Level Citations."
+        "Hybrid Qdrant + BM25 + RRF Retrieval powered by OpenRouter with Page-Level Citations."
     )
 
     try:
@@ -76,8 +76,8 @@ def main() -> None:
         "READY" if health.get("index_ready") else "NOT INDEXED",
     )
     col4.metric(
-        f"Grok ({health.get('grok_model', 'grok-4.7')})",
-        "CONFIGURED" if health.get("grok_configured") else "MISSING KEY",
+        f"OpenRouter ({health.get('openrouter_model', 'openai/gpt-4o-mini')})",
+        "CONFIGURED" if health.get("openrouter_configured") else "MISSING KEY",
     )
 
     companies = health.get("available_companies") or []

@@ -7,7 +7,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from config import Settings
-from llm.grok_client import GrokClient, GrokClientError
+from llm.openrouter_client import OpenRouterClient, OpenRouterClientError
 from rag.hybrid_retriever import HybridRetriever
 from rag.query_analyzer import QueryAnalysis, QueryAnalyzer
 from rag.refusal_handler import RefusalHandler
@@ -22,14 +22,14 @@ logger = logging.getLogger(__name__)
 
 
 class AnswerGenerator:
-    """Orchestrates query analysis, hybrid retrieval, validation, Grok generation, and refusal."""
+    """Orchestrates query analysis, hybrid retrieval, validation, OpenRouter generation, and refusal."""
 
     def __init__(
         self,
         settings: Settings,
         metadata_store: MetadataStore,
         hybrid_retriever: HybridRetriever,
-        llm_client: GrokClient,
+        llm_client: OpenRouterClient,
     ) -> None:
         self.settings = settings
         self.metadata_store = metadata_store
@@ -158,7 +158,7 @@ class AnswerGenerator:
             ch for chunk_list in validated_by_scope.values() for ch in chunk_list
         ]
 
-        # 4. Grok Answer Generation + Stages 4 & 5 Claim & Citation Validation (with 1 broader retry)
+        # 4. OpenRouter Answer Generation + Stages 4 & 5 Claim & Citation Validation (with 1 broader retry)
         for attempt in range(2):
             evidence_dicts = [
                 {
@@ -179,8 +179,8 @@ class AnswerGenerator:
                     evidence_chunks=evidence_dicts,
                     missing_companies=coverage.missing_companies or None,
                 )
-            except GrokClientError as exc:
-                logger.error("Grok API error: %s", exc)
+            except OpenRouterClientError as exc:
+                logger.error("OpenRouter API error: %s", exc)
                 raise
 
             val_result = self.answer_validator.validate(

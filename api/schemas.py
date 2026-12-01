@@ -23,8 +23,8 @@ class HealthResponse(BaseModel):
     total_chunks: int
     index_ready: bool
     vector_backend: str
-    grok_configured: bool
-    grok_model: str
+    openrouter_configured: bool
+    openrouter_model: str
     available_companies: List[str]
     available_financial_years: List[str]
 

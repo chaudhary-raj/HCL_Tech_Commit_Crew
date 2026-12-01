@@ -45,14 +45,15 @@ def _get_float(name: str, default: float) -> float:
 class Settings:
     """Application settings loaded exclusively from environment variables."""
 
-    # xAI Grok LLM settings (OpenAI-compatible endpoint)
-    xai_api_key: str = field(default_factory=lambda: os.getenv("XAI_API_KEY", "").strip())
-    xai_base_url: str = field(
-        default_factory=lambda: os.getenv("XAI_BASE_URL", "https://api.x.ai/v1").strip()
-        or "https://api.x.ai/v1"
+    # OpenRouter LLM settings (OpenAI-compatible endpoint)
+    openrouter_api_key: str = field(default_factory=lambda: os.getenv("OPENROUTER_API_KEY", "").strip())
+    openrouter_base_url: str = field(
+        default_factory=lambda: os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip()
+        or "https://openrouter.ai/api/v1"
     )
-    grok_model: str = field(
-        default_factory=lambda: os.getenv("GROK_MODEL", "grok-4.7").strip() or "grok-4.7"
+    openrouter_model: str = field(
+        default_factory=lambda: os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini").strip()
+        or "openai/gpt-4o-mini"
     )
     temperature: float = field(default_factory=lambda: _get_float("TEMPERATURE", 0.0))
     llm_timeout_seconds: float = field(default_factory=lambda: _get_float("LLM_TIMEOUT_SECONDS", 60.0))
